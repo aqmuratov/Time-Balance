@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2>Добро пожаловать, {{ request.user.username }}! 👋</h2>
+        <p class="text-muted">{{ today|date:"d E Y" }}</p>
+    </div>
+</div>
+
+<!-- Статистика -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3 bg-light">
+            <h3>{{ habits_data|length }}</h3>
+            <p class="mb-0 text-muted">Привычек активно</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 bg-light">
+            <h3>{{ tasks|length }}</h3>
+            <p class="mb-0 text-muted">Задач в работе</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3 bg-light">
+            <h3>{{ completed_tasks }}</h3>
+            <p class="mb-0 text-muted">Задач выполнено</p>
+        </div>
+    </div>
+</div>
+
+<!-- Привычки на сегодня -->
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">🔥 Привычки на сегодня</h5>
+        <a href="{% url 'habit_create' %}" class="btn btn-sm btn-primary">+ Добавить</a>
+    </div>
+    <div class="card-body">
+        {% for item in habits_data %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <strong>{{ item.habit.name }}</strong>
+                <span class="text-muted ms-2">🔥 {{ item.streak }} дней</span>
+            </div>
+            <div>
+                {% if item.today_done %}
+                    <span class="badge bg-success">✅ Выполнено ({{ item.today_minutes }} мин)</span>
+                {% else %}
+                    <a href="{% url 'habit_log' item.habit.pk %}"
+                       class="btn btn-sm btn-outline-primary">
+                        Отметить
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted mb-0">Нет привычек. <a href="{% url 'habit_create' %}">Добавить первую</a></p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Задачи -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">📋 Активные задачи</h5>
+        <a href="{% url 'task_create' %}" class="btn btn-sm btn-primary">+ Добавить</a>
+    </div>
+    <div class="card-body">
+        {% for task in tasks %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+                <strong>{{ task.title }}</strong>
+                {% if task.due_date %}
+                    <span class="text-muted ms-2">📅 {{ task.due_date }}</span>
+                {% endif %}
+                <span class="badge
+                    {% if task.priority == 'high' %}bg-danger
+                    {% elif task.priority == 'medium' %}bg-warning text-dark
+                    {% else %}bg-secondary{% endif %} ms-1">
+                    {{ task.get_priority_display }}
+                </span>
+            </div>
+            <div>
+                <a href="{% url 'task_complete' task.pk %}"
+                   class="btn btn-sm btn-outline-success me-1">✅</a>
+                <a href="{% url 'task_delete' task.pk %}"
+                   class="btn btn-sm btn-outline-danger">🗑</a>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted mb-0">Нет задач. <a href="{% url 'task_create' %}">Добавить первую</a></p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
